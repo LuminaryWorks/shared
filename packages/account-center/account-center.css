@@ -1,0 +1,136 @@
+/**
+ * Layout for `@luminaryworks/account-center` AccountShell.
+ * Hosts may define --header-height and --page-max; fallbacks apply otherwise.
+ */
+.account-page {
+  background: #f5f7fb;
+  min-height: calc(100vh - var(--header-height, 64px));
+}
+
+.account-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: var(--page-max, 1200px);
+  margin-inline: auto;
+  padding: 16px;
+  align-items: stretch;
+}
+
+.account-sidebar {
+  display: none;
+}
+
+.account-profile,
+.account-menu,
+.account-main-card,
+.account-mobile-bar {
+  background: #fff;
+  border: 1px solid #eef1f6;
+  border-radius: 14px;
+}
+
+.account-profile {
+  padding: 20px 16px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.account-menu {
+  overflow: hidden;
+}
+
+.account-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.account-mobile-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.account-mobile-bar__id {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.account-stat-row {
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+  text-align: center;
+}
+
+.account-stat-row--profile {
+  justify-content: space-around;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.account-stat-row__value {
+  display: block;
+  font-size: 16px;
+  color: #0f172a;
+  text-align: center;
+}
+
+.account-main-card {
+  padding: 16px;
+}
+
+.account-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.account-panel-title {
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.account-nav-btn.ant-btn {
+  flex-shrink: 0;
+}
+
+@media (min-width: 992px) {
+  .account-shell {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 28px 24px;
+  }
+
+  .account-sidebar {
+    display: block;
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 88px;
+  }
+
+  .account-mobile-bar {
+    display: none;
+  }
+
+  .account-main-card {
+    padding: 24px 28px;
+    min-height: 500px;
+  }
+
+  .account-nav-btn.ant-btn {
+    display: none;
+  }
+}
