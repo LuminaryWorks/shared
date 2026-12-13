@@ -49,6 +49,12 @@ export interface CompleteChatInput {
     model: string;
     secret: string;
   };
+  /** Required on the central platform service path (inference product allow-list). */
+  productCode?: string;
+  subjectId?: string;
+  organizationId?: string | null;
+  feature?: string;
+  routeTier?: string;
   messages: AiCompleteMessage[];
   jsonSchema?: Record<string, unknown>;
   maxTokens?: number;
@@ -161,7 +167,20 @@ export interface AssessSpeechResult {
 
 export interface AiClientOptions {
   baseUrl?: string;
+  /**
+   * Platform service credential. Sent as `x-service-key` (and Bearer fallback).
+   * Prefer this over putting vendor keys in the product process.
+   */
   apiKey?: string;
+  /** Defaults for every platform inference call; overridable per request. */
+  productCode?: string;
+  subjectId?: string;
+  organizationId?: string | null;
+  /**
+   * When true (default in production), platform complete/stream refuse body secrets
+   * and require `connectionUid`.
+   */
+  forbidEphemeralOnPlatform?: boolean;
   timeoutMs?: number;
   onUsage?: (event: AiUsageEvent) => void | Promise<void>;
 }
@@ -175,11 +194,13 @@ export interface AiConnectionPublic {
   uid: string;
   ownerKind?: AiConnectionOwnerKind;
   ownerUid?: string;
+  productCode?: string | null;
   providerType: string;
   displayName: string;
   baseUrl: string | null;
   model: string;
   secretFingerprint: string | null;
+  hasSecret?: boolean;
   enabled: boolean;
   isDefault: boolean;
   purpose: string | null;
@@ -187,6 +208,10 @@ export interface AiConnectionPublic {
 }
 
 export interface AiProviderSettingsInput {
+  uid?: string;
+  ownerKind?: AiConnectionOwnerKind;
+  ownerUid?: string;
+  productCode?: string | null;
   providerType: AiProviderType | string;
   displayName: string;
   baseUrl?: string;
@@ -196,6 +221,12 @@ export interface AiProviderSettingsInput {
   isDefault?: boolean;
   purpose?: string;
   extra?: Record<string, string>;
+}
+
+export interface ListPlatformProvidersQuery {
+  ownerKind: AiConnectionOwnerKind;
+  ownerUid: string;
+  productCode?: string;
 }
 
 export interface AiProviderModelList {

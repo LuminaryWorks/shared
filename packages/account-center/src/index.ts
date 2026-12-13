@@ -1,3 +1,12 @@
 export type { AccountShellProps, AccountShellStat } from "./AccountShell.js";
 export { AccountShell } from "./AccountShell.js";
+export type { AccountPanelApi, AccountPanelHost, AccountTranslate } from "./host.js";
+export { AccountPanelHostProvider, useAccountPanelHost } from "./host.js";
+export { InvitePanel } from "./panels/invite-panel.js";
+export { MessagesPanel } from "./panels/messages-panel.js";
+export { NotificationPanel } from "./panels/notification-panel.js";
+export { ProfileTab } from "./panels/profile-tab.js";
+export { SecurityTab } from "./panels/security-tab.js";
+export { SocialPanel } from "./panels/social-panel.js";
+export { WalletPanel } from "./panels/wallet-panel.js";
 export * from "./registry.js";

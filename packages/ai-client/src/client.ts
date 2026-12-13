@@ -24,6 +24,13 @@ export class LuminaryAiClient {
     return fromOpt || fromEnv || undefined;
   }
 
+  private forbidEphemeral(): boolean {
+    if (this.options.forbidEphemeralOnPlatform !== undefined) {
+      return this.options.forbidEphemeralOnPlatform;
+    }
+    return process.env.NODE_ENV === "production";
+  }
+
   async complete(input: CompleteChatInput): Promise<AiCompleteResult> {
     const platform = this.platformUrl();
     if (platform) return this.completeViaPlatform(platform, input);
@@ -91,6 +98,7 @@ export class LuminaryAiClient {
           mime: req.mime ?? mime,
           language: req.language,
           audioBase64: req.audio.toString("base64"),
+          ...this.callerFields(),
         }),
         signal: req.signal,
       });
@@ -128,6 +136,7 @@ export class LuminaryAiClient {
           voice: req.voice,
           locale: req.locale,
           speed: req.speed,
+          ...this.callerFields(),
         }),
         signal: req.signal,
       });
@@ -149,23 +158,60 @@ export class LuminaryAiClient {
 
   private headers(): Record<string, string> {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (this.options.apiKey) headers.Authorization = `Bearer ${this.options.apiKey}`;
+    const key = this.options.apiKey?.trim();
+    if (key) {
+      headers.Authorization = `Bearer ${key}`;
+      headers["x-service-key"] = key;
+    }
+    const subject = this.options.subjectId?.trim();
+    if (subject) headers["x-service-subject"] = subject;
+    const org = this.options.organizationId?.trim();
+    if (org) headers["x-organization-id"] = org;
     return headers;
+  }
+
+  private callerFields(input?: CompleteChatInput): Record<string, unknown> {
+    const productCode = input?.productCode?.trim() || this.options.productCode?.trim();
+    const subjectId = input?.subjectId?.trim() || this.options.subjectId?.trim();
+    const organizationId =
+      input?.organizationId !== undefined
+        ? input.organizationId
+        : this.options.organizationId ?? null;
+    return {
+      ...(productCode ? { productCode } : {}),
+      ...(subjectId ? { subjectId } : {}),
+      ...(organizationId !== undefined ? { organizationId } : {}),
+      ...(input?.feature ? { feature: input.feature } : {}),
+      ...(input?.routeTier ? { routeTier: input.routeTier } : {}),
+    };
+  }
+
+  private assertPlatformInference(input: CompleteChatInput): void {
+    if (this.forbidEphemeral() && input.ephemeral?.secret) {
+      throw new Error(
+        "EPHEMERAL_NOT_ALLOWED: platform complete/stream must use connectionUid (no body secret)",
+      );
+    }
+    if (this.forbidEphemeral() && !input.connectionUid?.trim()) {
+      throw new Error("connectionUid is required for platform complete/stream");
+    }
   }
 
   private async completeViaPlatform(
     baseUrl: string,
     input: CompleteChatInput,
   ): Promise<AiCompleteResult> {
+    this.assertPlatformInference(input);
     const res = await fetch(`${baseUrl.replace(/\/$/, "")}/v1/chat/complete`, {
       method: "POST",
       headers: this.headers(),
       body: JSON.stringify({
         connectionUid: input.connectionUid,
-        ephemeral: input.ephemeral,
+        ephemeral: this.forbidEphemeral() ? undefined : input.ephemeral,
         messages: input.messages,
         jsonSchema: input.jsonSchema,
         maxTokens: input.maxTokens,
+        ...this.callerFields(input),
       }),
       signal: input.signal,
     });
@@ -177,13 +223,15 @@ export class LuminaryAiClient {
     baseUrl: string,
     input: CompleteChatInput,
   ): AsyncGenerator<StreamEvent> {
+    this.assertPlatformInference(input);
     const res = await fetch(`${baseUrl.replace(/\/$/, "")}/v1/chat/stream`, {
       method: "POST",
       headers: this.headers(),
       body: JSON.stringify({
         connectionUid: input.connectionUid,
-        ephemeral: input.ephemeral,
+        ephemeral: this.forbidEphemeral() ? undefined : input.ephemeral,
         messages: input.messages,
+        ...this.callerFields(input),
       }),
       signal: input.signal,
     });

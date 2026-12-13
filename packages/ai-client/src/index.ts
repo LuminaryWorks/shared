@@ -7,3 +7,4 @@ export * from "./vault";
 export * from "./providers";
 export * from "./speech";
 export * from "./client";
+export * from "./platform-providers";
